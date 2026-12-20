@@ -6,6 +6,7 @@ import { env } from './config/env.js';
 import { isDBConnected } from './config/db.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { authRoutes } from './modules/auth/auth.routes.js';
 
 export function createApp() {
   const app = express();
@@ -24,6 +25,8 @@ export function createApp() {
       uptimeSec: Math.round(process.uptime()),
     });
   });
+
+  app.use('/api/auth', authRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

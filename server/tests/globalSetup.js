@@ -10,7 +10,11 @@ export default async function setup({ provide }) {
   if (!process.env.MONGOMS_SYSTEM_BINARY) {
     try {
       const local = execSync('command -v mongod', { encoding: 'utf8' }).trim();
-      if (local) process.env.MONGOMS_SYSTEM_BINARY = local;
+      if (local) {
+        process.env.MONGOMS_SYSTEM_BINARY = local;
+        const version = execSync(`"${local}" --version`, { encoding: 'utf8' }).match(/v(\d+\.\d+\.\d+)/);
+        if (version) process.env.MONGOMS_VERSION = version[1];
+      }
     } catch {
       // no local mongod; fall back to the downloaded binary
     }
