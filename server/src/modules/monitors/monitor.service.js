@@ -2,6 +2,7 @@ import { env } from '../../config/env.js';
 import { AppError } from '../../utils/AppError.js';
 import { inspectTarget } from '../../utils/urlSafety.js';
 import { Monitor } from './monitor.model.js';
+import { Check } from '../checks/check.model.js';
 import { MONITOR_LIMIT_PER_USER, timeoutFitsInterval } from './monitor.schemas.js';
 
 async function assertSafeTarget(url) {
@@ -61,6 +62,7 @@ export async function updateMonitor(ownerId, id, changes) {
 export async function deleteMonitor(ownerId, id) {
   const monitor = await getMonitor(ownerId, id);
   await monitor.deleteOne();
+  await Check.deleteMany({ monitor: monitor._id });
   return monitor;
 }
 

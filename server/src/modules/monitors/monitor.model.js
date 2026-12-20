@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { cleanJSON } from '../../utils/toJSON.js';
 
-export const MONITOR_STATUSES = ['unknown', 'up', 'down'];
+export const MONITOR_STATUSES = ['unknown', 'up', 'degraded', 'down'];
 
 const monitorSchema = new mongoose.Schema(
   {

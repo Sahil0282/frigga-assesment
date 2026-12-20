@@ -8,6 +8,7 @@ import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { monitorRoutes } from './modules/monitors/monitor.routes.js';
+import { checkRoutes } from './modules/checks/check.routes.js';
 
 export function createApp() {
   const app = express();
@@ -29,6 +30,7 @@ export function createApp() {
 
   app.use('/api/auth', authRoutes);
   app.use('/api/monitors', monitorRoutes);
+  app.use('/api/monitors/:id', checkRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
