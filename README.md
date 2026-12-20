@@ -299,18 +299,25 @@ pulsecheck/
 
 ## 🤖 AI development experience (Code0)
 
-<!--
-  TODO (Sahil): fill this in with your own experience using the Code0 VS Code extension.
-  Describe only what you actually did. Suggested activities (docs/ARCHITECTURE.md §9):
-    1. Monitor schema and indexes (monitor.model.js) — is {isPaused, nextCheckAt} right for the claim query?
-    2. Scheduler lease and timeout handling (check.service.js `claim`, worker/scheduler.js)
-    3. Edge-case tests for the incident state machine (incident.logic.js)
-    4. The stats aggregation pipeline, stage by stage (stats.service.js)
-    5. Error handling consistency across controllers (errorHandler.js, validate.js)
-  For each: what you asked Code0, how it helped, what you verified yourself, the outcome.
--->
+During the final review of PulseCheck, I used the Code0 VS Code extension to trace three behaviours through the server code and tests. I checked its explanations against the implementation and ran the relevant tests separately.
 
-_To be completed._
+### 1. Can two workers check the same monitor?
+
+Code0 traced a scheduler tick to the atomic MongoDB update in [`claim()`](server/src/modules/checks/check.service.js). The worker’s in-memory limit controls how many checks it runs. The database lease is what keeps a second worker from claiming the same monitor.
+
+I ran the [scheduler integration test](server/tests/integration/scheduler.test.js) that forces a slow monitor to become due again while its first request is still running. The second worker claimed zero monitors and MongoDB stored exactly one check. That verifies protection while the lease is active. A worker that outlives the lease (the request timeout plus five seconds) remains an edge case.
+
+### 2. Does a second outage get the right start time?
+
+Code0 pointed out a gap in the [incident tests](server/tests/integration/incidents.test.js). The existing repeat-outage case uses a threshold of one, so it cannot distinguish the first failure from the failure that triggers an incident.
+
+I ran an additional local integration check with a threshold of two and the sequence **fail → fail → recover → fail → fail**. I compared the two incident records with the stored check timestamps. The first incident closed on recovery. The second opened on check five, with its start time correctly recorded as check four. This confirmed that [`openIncident()`](server/src/modules/incidents/incident.service.js) uses the current failure streak.
+
+### 3. How should a timeout affect uptime and latency?
+
+Code0 walked through the [MongoDB aggregation](server/src/modules/stats/stats.service.js) and explained why uptime and latency use different counts. A timeout counts as a failed check, while MongoDB’s `$avg` skips its missing response time.
+
+I checked the [24-hour API test](server/tests/integration/stats.test.js) by hand. Three successes at 100, 200 and 300 ms plus one timeout give **75% uptime** and **200 ms average latency**. The API returned both values. I also checked [`buildSeries()`](server/src/modules/stats/stats.logic.js) with two adjacent time buckets. The timeout-only bucket showed 0% uptime, the empty bucket showed no uptime value, and both had no latency measurement.
 
 ## 📈 Scaling and next steps
 
