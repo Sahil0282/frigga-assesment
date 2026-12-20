@@ -2,10 +2,6 @@ import { z } from 'zod';
 
 export const MONITOR_LIMIT_PER_USER = 20;
 
-export const objectIdParams = z.object({
-  id: z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id'),
-});
-
 const httpUrl = z
   .string()
   .trim()

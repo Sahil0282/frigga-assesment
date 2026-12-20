@@ -1,34 +1,20 @@
-import { cookieSecure } from '../../config/env.js';
 import * as authService from './auth.service.js';
-
-export const AUTH_COOKIE = 'pc_token';
-
-const baseCookie = {
-  httpOnly: true,
-  sameSite: 'lax',
-  secure: cookieSecure,
-  path: '/',
-};
-
-function setAuthCookie(res, user) {
-  const token = authService.signToken(user._id);
-  res.cookie(AUTH_COOKIE, token, { ...baseCookie, expires: authService.getTokenExpiry(token) });
-}
+import { clearAuthCookie, setAuthCookie } from './auth.cookie.js';
 
 export async function register(req, res) {
   const user = await authService.register(req.valid.body);
-  setAuthCookie(res, user);
+  setAuthCookie(res, user._id);
   res.status(201).json({ user });
 }
 
 export async function login(req, res) {
   const user = await authService.login(req.valid.body);
-  setAuthCookie(res, user);
+  setAuthCookie(res, user._id);
   res.json({ user });
 }
 
 export function logout(_req, res) {
-  res.clearCookie(AUTH_COOKIE, baseCookie);
+  clearAuthCookie(res);
   res.status(204).end();
 }
 

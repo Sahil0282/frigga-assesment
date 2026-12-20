@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { requireAuth } from '../../middleware/requireAuth.js';
 import { validate } from '../../middleware/validate.js';
-import { createMonitorSchema, objectIdParams, updateMonitorSchema } from './monitor.schemas.js';
+import { objectIdParams } from '../../utils/schemas.js';
+import { createMonitorSchema, updateMonitorSchema } from './monitor.schemas.js';
 import * as controller from './monitor.controller.js';
 
 export const monitorRoutes = Router();

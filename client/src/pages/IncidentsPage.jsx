@@ -1,14 +1,16 @@
 import { useState } from 'react';
+import { SegmentedControl } from '../components/ui/SegmentedControl.jsx';
 import { EmptyState, ErrorState, Spinner } from '../components/ui/States.jsx';
 import { IncidentList } from '../components/incidents/IncidentList.jsx';
 import { useIncidents } from '../hooks/queries.js';
 
 const FILTERS = [
-  { key: 'all', label: 'All' },
-  { key: 'open', label: 'Ongoing' },
-  { key: 'resolved', label: 'Resolved' },
+  { value: 'all', label: 'All' },
+  { value: 'open', label: 'Ongoing' },
+  { value: 'resolved', label: 'Resolved' },
 ];
 
+/** Every incident across the user's monitors, filterable by status. */
 export function IncidentsPage() {
   const [status, setStatus] = useState('all');
   const incidents = useIncidents({ status, limit: 100 });
@@ -35,26 +37,13 @@ export function IncidentsPage() {
             Every outage PulseCheck has detected, newest first.
           </p>
         </div>
-        <div
-          className="inline-flex rounded-lg bg-slate-200/70 p-0.5"
-          role="tablist"
-          aria-label="Filter incidents"
-        >
-          {FILTERS.map((filter) => (
-            <button
-              key={filter.key}
-              type="button"
-              role="tab"
-              aria-selected={status === filter.key}
-              onClick={() => setStatus(filter.key)}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
-                status === filter.key ? 'bg-white text-ink shadow-xs' : 'text-muted hover:text-ink'
-              }`}
-            >
-              {filter.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          options={FILTERS}
+          value={status}
+          onChange={setStatus}
+          label="Filter incidents"
+          size="md"
+        />
       </div>
       {content}
     </>

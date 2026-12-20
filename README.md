@@ -12,7 +12,7 @@ An uptime and incident monitor built on the MERN stack: it checks your websites 
 ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-138%20passing-brightgreen)
 
-[Quick start](#-quick-start) · [How it works](#-how-it-works) · [Engineering decisions](#-key-engineering-decisions) · [API](#-api) · [Architecture doc](docs/ARCHITECTURE.md)
+[Quick start](#-quick-start) · [How it works](#-how-it-works) · [Engineering decisions](#-key-engineering-decisions) · [API](#-api) · [Architecture](docs/ARCHITECTURE.md) · [Code guide](docs/CODE_GUIDE.md)
 
 ![PulseCheck dashboard](docs/screenshots/dashboard.jpg)
 
@@ -274,7 +274,7 @@ pulsecheck/
 │   │   ├── middleware/    requireAuth, validate, rateLimit, errorHandler, notFound
 │   │   ├── modules/       auth · users · monitors · checks · incidents · stats
 │   │   │                  (each: model · routes · controller · service · schemas · logic)
-│   │   ├── utils/         AppError, urlSafety (SSRF), logger, toJSON
+│   │   ├── utils/         AppError, urlSafety (SSRF), schemas, logger, toJSON
 │   │   └── worker/        scheduler
 │   └── tests/             unit/ · integration/
 ├── client/
@@ -285,11 +285,13 @@ pulsecheck/
 │   │   └── pages/         Login, Register, Dashboard, MonitorDetail, Incidents
 │   └── tests/
 ├── scripts/               flaky-target.js (test server) · seed.js
-├── docs/                  ARCHITECTURE.md · screenshots/
+├── docs/                  ARCHITECTURE.md · CODE_GUIDE.md · screenshots/
 ├── Dockerfile · docker-compose.yml
 ```
 
-**Layer rule:** routes only wire middleware → controllers translate HTTP to service calls → services hold business logic and database access → logic files are pure functions. No controller touches a model directly.
+**Layer rule:** routes only wire middleware → controllers translate HTTP to service calls → services hold business logic and database access → logic files are pure functions. No controller touches a model directly. No file is longer than about 150 lines.
+
+**New to the code?** Start with the [code guide](docs/CODE_GUIDE.md): reading order, a request traced through every layer, and where each design question is answered.
 
 ## 🤖 AI development experience (Code0)
 

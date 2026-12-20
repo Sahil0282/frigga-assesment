@@ -1,6 +1,6 @@
 import { AppError } from '../utils/AppError.js';
 import { verifyToken } from '../modules/auth/auth.service.js';
-import { AUTH_COOKIE } from '../modules/auth/auth.controller.js';
+import { AUTH_COOKIE } from '../modules/auth/auth.cookie.js';
 import { User } from '../modules/users/user.model.js';
 
 /** Requires a valid session cookie and loads the user onto req.user. */

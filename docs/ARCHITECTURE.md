@@ -233,9 +233,10 @@ pulsecheck/
 │   │   │   ├── AppError.js
 │   │   │   ├── asyncHandler.js
 │   │   │   ├── logger.js
-│   │   │   └── urlSafety.js
+│   │   │   ├── urlSafety.js
+│   │   │   └── schemas.js       # shared ObjectId validation
 │   │   ├── modules/
-│   │   │   ├── auth/            auth.routes.js · auth.controller.js · auth.service.js · auth.schemas.js
+│   │   │   ├── auth/            auth.routes.js · auth.controller.js · auth.service.js · auth.cookie.js · auth.schemas.js
 │   │   │   ├── users/           user.model.js
 │   │   │   ├── monitors/        monitor.model.js · monitor.routes.js · monitor.controller.js · monitor.service.js · monitor.schemas.js
 │   │   │   ├── checks/          check.model.js · checker.js (HTTP probe + classify) · check.service.js · check.routes.js
