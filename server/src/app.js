@@ -10,6 +10,7 @@ import { authRoutes } from './modules/auth/auth.routes.js';
 import { monitorRoutes } from './modules/monitors/monitor.routes.js';
 import { checkRoutes } from './modules/checks/check.routes.js';
 import { incidentRoutes } from './modules/incidents/incident.routes.js';
+import { dashboardRoutes, monitorStatsRoutes } from './modules/stats/stats.routes.js';
 
 export function createApp() {
   const app = express();
@@ -32,7 +33,9 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/monitors', monitorRoutes);
   app.use('/api/monitors/:id', checkRoutes);
+  app.use('/api/monitors/:id', monitorStatsRoutes);
   app.use('/api/incidents', incidentRoutes);
+  app.use('/api/dashboard', dashboardRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
