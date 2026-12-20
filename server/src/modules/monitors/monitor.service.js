@@ -3,6 +3,8 @@ import { AppError } from '../../utils/AppError.js';
 import { inspectTarget } from '../../utils/urlSafety.js';
 import { Monitor } from './monitor.model.js';
 import { Check } from '../checks/check.model.js';
+import { Incident } from '../incidents/incident.model.js';
+import { resolveOpenIncident } from '../incidents/incident.service.js';
 import { MONITOR_LIMIT_PER_USER, timeoutFitsInterval } from './monitor.schemas.js';
 
 async function assertSafeTarget(url) {
@@ -55,6 +57,7 @@ export async function updateMonitor(ownerId, id, changes) {
   if (targetChanged) {
     // what we check changed, so old state no longer describes it
     monitor.set({ status: 'unknown', consecutiveFailures: 0, nextCheckAt: new Date() });
+    await resolveOpenIncident(monitor._id, new Date(), 'monitor_changed');
   }
   return monitor.save();
 }
@@ -62,7 +65,10 @@ export async function updateMonitor(ownerId, id, changes) {
 export async function deleteMonitor(ownerId, id) {
   const monitor = await getMonitor(ownerId, id);
   await monitor.deleteOne();
-  await Check.deleteMany({ monitor: monitor._id });
+  await Promise.all([
+    Check.deleteMany({ monitor: monitor._id }),
+    Incident.deleteMany({ monitor: monitor._id }),
+  ]);
   return monitor;
 }
 

@@ -2,6 +2,7 @@ import { AppError } from '../../utils/AppError.js';
 import { Monitor } from '../monitors/monitor.model.js';
 import { getMonitor } from '../monitors/monitor.service.js';
 import { decideTransition } from '../incidents/incident.logic.js';
+import { applyTransition } from '../incidents/incident.service.js';
 import { Check } from './check.model.js';
 import { runCheck } from './checker.js';
 
@@ -66,7 +67,8 @@ export async function recordResult(monitor, result) {
     error: result.error,
   });
 
-  return { check, monitor: updated, transition };
+  const incident = await applyTransition(monitor, transition, result);
+  return { check, monitor: updated, transition, incident };
 }
 
 /** Runs a check on a claimed monitor and records it. */
