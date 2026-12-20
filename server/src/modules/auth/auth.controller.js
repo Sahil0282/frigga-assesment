@@ -1,4 +1,4 @@
-import { isProduction } from '../../config/env.js';
+import { cookieSecure } from '../../config/env.js';
 import * as authService from './auth.service.js';
 
 export const AUTH_COOKIE = 'pc_token';
@@ -6,7 +6,7 @@ export const AUTH_COOKIE = 'pc_token';
 const baseCookie = {
   httpOnly: true,
   sameSite: 'lax',
-  secure: isProduction,
+  secure: cookieSecure,
   path: '/',
 };
 

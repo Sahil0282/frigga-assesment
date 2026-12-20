@@ -1,0 +1,33 @@
+# Runs the whole app: MongoDB + API (which also serves the built React client).
+#   docker compose up --build   →  http://localhost:5050
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.runCommand({ ping: 1 }).ok']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - '${APP_PORT:-5050}:5050'
+    environment:
+      NODE_ENV: production
+      PORT: 5050
+      MONGO_URI: mongodb://mongo:27017/pulsecheck
+      JWT_SECRET: ${JWT_SECRET:-please-change-this-secret-in-production}
+      ALLOW_PRIVATE_TARGETS: 'false'
+      # plain http on localhost; remove this when serving over HTTPS
+      COOKIE_SECURE: 'false'
+
+volumes:
+  mongo-data:

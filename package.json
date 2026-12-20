@@ -14,7 +14,8 @@
     "format": "prettier --write .",
     "build": "npm run build -w client",
     "start": "npm start -w server",
-    "target": "node scripts/flaky-target.js"
+    "target": "node scripts/flaky-target.js",
+    "seed": "node --env-file-if-exists=server/.env scripts/seed.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

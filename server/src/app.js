@@ -1,8 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
-import { env } from './config/env.js';
+import { env, isProduction } from './config/env.js';
 import { isDBConnected } from './config/db.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -36,6 +39,13 @@ export function createApp() {
   app.use('/api/monitors/:id', monitorStatsRoutes);
   app.use('/api/incidents', incidentRoutes);
   app.use('/api/dashboard', dashboardRoutes);
+
+  // In production one Node process serves the built React app too (same origin, no CORS).
+  const clientDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
+  if (isProduction && fs.existsSync(clientDist)) {
+    app.use(express.static(clientDist, { index: false, maxAge: '1h' }));
+    app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));
+  }
 
   app.use(notFound);
   app.use(errorHandler);

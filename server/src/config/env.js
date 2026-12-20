@@ -12,6 +12,8 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters long'),
   JWT_EXPIRES_IN: z.string().default('7d'),
   ALLOW_PRIVATE_TARGETS: boolString.default(false),
+  // Secure cookies need HTTPS; defaults to on in production. Set false only for plain-http local runs.
+  COOKIE_SECURE: boolString.optional(),
   SCHEDULER_ENABLED: boolString.default(true),
   SCHEDULER_TICK_MS: z.coerce.number().int().min(1000).default(5000),
   CHECK_CONCURRENCY: z.coerce.number().int().min(1).max(50).default(5),
@@ -32,3 +34,4 @@ function loadEnv() {
 export const env = loadEnv();
 export const isProduction = env.NODE_ENV === 'production';
 export const isTest = env.NODE_ENV === 'test';
+export const cookieSecure = env.COOKIE_SECURE ?? isProduction;
