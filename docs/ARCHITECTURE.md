@@ -231,7 +231,7 @@ pulsecheck/
 │   │   │   └── errorHandler.js  # AppError, ZodError, Mongoose CastError/duplicate key → standard shape
 │   │   ├── utils/
 │   │   │   ├── AppError.js
-│   │   │   ├── asyncHandler.js
+│   │   │   ├── toJSON.js        # clean API output (id instead of _id)
 │   │   │   ├── logger.js
 │   │   │   ├── urlSafety.js
 │   │   │   └── schemas.js       # shared ObjectId validation
