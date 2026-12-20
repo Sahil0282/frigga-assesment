@@ -15,7 +15,8 @@ export function IncidentsPage() {
 
   let content;
   if (incidents.isPending) content = <Spinner label="Loading incidents" />;
-  else if (incidents.isError) content = <ErrorState error={incidents.error} onRetry={incidents.refetch} />;
+  else if (incidents.isError)
+    content = <ErrorState error={incidents.error} onRetry={incidents.refetch} />;
   else if (!incidents.data.length) {
     content = (
       <EmptyState
@@ -30,9 +31,15 @@ export function IncidentsPage() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Incidents</h1>
-          <p className="mt-1 text-sm text-muted">Every outage PulseCheck has detected, newest first.</p>
+          <p className="mt-1 text-sm text-muted">
+            Every outage PulseCheck has detected, newest first.
+          </p>
         </div>
-        <div className="inline-flex rounded-lg bg-slate-200/70 p-0.5" role="tablist" aria-label="Filter incidents">
+        <div
+          className="inline-flex rounded-lg bg-slate-200/70 p-0.5"
+          role="tablist"
+          aria-label="Filter incidents"
+        >
           {FILTERS.map((filter) => (
             <button
               key={filter.key}

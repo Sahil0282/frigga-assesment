@@ -48,7 +48,9 @@ describe('monitor form', () => {
   });
 
   it('maps server error paths onto form fields', () => {
-    expect(mapServerErrors({ timeoutMs: 'too long', 'expectedStatus.min': 'bad', url: 'nope' })).toEqual({
+    expect(
+      mapServerErrors({ timeoutMs: 'too long', 'expectedStatus.min': 'bad', url: 'nope' }),
+    ).toEqual({
       timeoutSec: 'too long',
       statusMin: 'bad',
       url: 'nope',

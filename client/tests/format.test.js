@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { describeError, formatDuration, formatMs, formatPct, timeAgo } from '../src/utils/format.js';
+import {
+  describeError,
+  formatDuration,
+  formatMs,
+  formatPct,
+  timeAgo,
+} from '../src/utils/format.js';
 
 describe('formatters', () => {
   it('formats response times', () => {

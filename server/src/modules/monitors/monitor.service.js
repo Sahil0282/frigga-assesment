@@ -47,7 +47,11 @@ export async function updateMonitor(ownerId, id, changes) {
   };
   if (!timeoutFitsInterval(merged)) {
     const message = 'Timeout must be shorter than the check interval';
-    throw AppError.badRequest('Invalid request', [{ path: 'timeoutMs', message }], 'VALIDATION_ERROR');
+    throw AppError.badRequest(
+      'Invalid request',
+      [{ path: 'timeoutMs', message }],
+      'VALIDATION_ERROR',
+    );
   }
 
   const targetChanged = ['url', 'method', 'expectedStatus'].some((key) => key in changes);

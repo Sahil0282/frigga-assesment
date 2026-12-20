@@ -30,7 +30,8 @@ export function MonitorList({ monitors, uptime = {} }) {
         {monitors.map((monitor) => {
           const status = displayStatus(monitor);
           const stats = uptime[monitor.id];
-          const problem = !monitor.isPaused && describeError(monitor.lastError, monitor.lastStatusCode);
+          const problem =
+            !monitor.isPaused && describeError(monitor.lastError, monitor.lastStatusCode);
           return (
             <li key={monitor.id}>
               <Link
@@ -47,12 +48,15 @@ export function MonitorList({ monitors, uptime = {} }) {
                       {STATUS_META[status].label}
                       {problem && <span className="text-down"> — {problem}</span>}
                       <span className="hidden sm:inline">
-                        <span className="mx-1.5 text-slate-300">·</span>every {formatInterval(monitor.intervalSec)}
+                        <span className="mx-1.5 text-slate-300">·</span>every{' '}
+                        {formatInterval(monitor.intervalSec)}
                       </span>
                     </p>
                   </div>
                 </div>
-                <span className={`tabular text-right text-sm font-medium ${uptimeTone(stats?.uptimePct)}`}>
+                <span
+                  className={`tabular text-right text-sm font-medium ${uptimeTone(stats?.uptimePct)}`}
+                >
                   {formatPct(stats?.uptimePct)}
                 </span>
                 <span className="tabular hidden text-right text-sm text-ink md:block">

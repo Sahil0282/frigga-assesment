@@ -11,7 +11,11 @@ export function ChecksTable({ monitorId }) {
 
   const rows = checks.data.pages.flatMap((page) => page.checks);
   if (!rows.length) {
-    return <p className="px-5 py-10 text-center text-sm text-muted">No checks yet — the first one runs shortly.</p>;
+    return (
+      <p className="px-5 py-10 text-center text-sm text-muted">
+        No checks yet — the first one runs shortly.
+      </p>
+    );
   }
 
   return (
@@ -29,13 +33,20 @@ export function ChecksTable({ monitorId }) {
           {rows.map((check) => (
             <tr key={check.id}>
               <td className="px-5 py-2.5">
-                <span className={`inline-flex items-center gap-2 ${check.ok ? 'text-up' : 'text-down'}`}>
-                  <span className={`size-2 rounded-full ${check.ok ? 'bg-up' : 'bg-down'}`} aria-hidden />
+                <span
+                  className={`inline-flex items-center gap-2 ${check.ok ? 'text-up' : 'text-down'}`}
+                >
+                  <span
+                    className={`size-2 rounded-full ${check.ok ? 'bg-up' : 'bg-down'}`}
+                    aria-hidden
+                  />
                   {check.ok ? 'OK' : describeError(check.error, check.statusCode)}
                 </span>
               </td>
               <td className="px-5 py-2.5 text-muted">{formatDateTime(check.checkedAt)}</td>
-              <td className="tabular px-5 py-2.5 text-right font-mono text-xs">{check.statusCode ?? '—'}</td>
+              <td className="tabular px-5 py-2.5 text-right font-mono text-xs">
+                {check.statusCode ?? '—'}
+              </td>
               <td className="tabular px-5 py-2.5 text-right">{formatMs(check.responseMs)}</td>
             </tr>
           ))}
@@ -43,7 +54,12 @@ export function ChecksTable({ monitorId }) {
       </table>
       {checks.hasNextPage && (
         <div className="border-t border-line p-3 text-center">
-          <Button variant="ghost" size="sm" loading={checks.isFetchingNextPage} onClick={() => checks.fetchNextPage()}>
+          <Button
+            variant="ghost"
+            size="sm"
+            loading={checks.isFetchingNextPage}
+            onClick={() => checks.fetchNextPage()}
+          >
             Load older checks
           </Button>
         </div>

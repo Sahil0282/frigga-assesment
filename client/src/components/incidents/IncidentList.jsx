@@ -20,7 +20,9 @@ export function IncidentList({ incidents, showMonitor = true }) {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 {incident.isOpen ? (
-                  <span className="rounded-full bg-down-soft px-2 py-0.5 text-xs font-medium text-down">Ongoing</span>
+                  <span className="rounded-full bg-down-soft px-2 py-0.5 text-xs font-medium text-down">
+                    Ongoing
+                  </span>
                 ) : (
                   <span className="rounded-full bg-up-soft px-2 py-0.5 text-xs font-medium text-up">
                     {RESOLUTION_LABEL[incident.resolution] ?? 'Resolved'}
@@ -28,7 +30,10 @@ export function IncidentList({ incidents, showMonitor = true }) {
                 )}
                 {showMonitor &&
                   (incident.monitor ? (
-                    <Link to={`/monitors/${incident.monitor.id}`} className="font-medium hover:underline">
+                    <Link
+                      to={`/monitors/${incident.monitor.id}`}
+                      className="font-medium hover:underline"
+                    >
                       {incident.monitor.name}
                     </Link>
                   ) : (

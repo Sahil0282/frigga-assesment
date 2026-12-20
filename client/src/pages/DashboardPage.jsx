@@ -17,7 +17,8 @@ export function DashboardPage() {
 
   let content;
   if (monitors.isPending) content = <Spinner label="Loading monitors" />;
-  else if (monitors.isError) content = <ErrorState error={monitors.error} onRetry={monitors.refetch} />;
+  else if (monitors.isError)
+    content = <ErrorState error={monitors.error} onRetry={monitors.refetch} />;
   else if (!monitors.data.length) {
     content = (
       <EmptyState
@@ -40,7 +41,9 @@ export function DashboardPage() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Monitors</h1>
-          <p className="mt-1 text-sm text-muted">Live status of everything you watch. Refreshes every 10 seconds.</p>
+          <p className="mt-1 text-sm text-muted">
+            Live status of everything you watch. Refreshes every 10 seconds.
+          </p>
         </div>
         {monitors.data?.length > 0 && addButton}
       </div>

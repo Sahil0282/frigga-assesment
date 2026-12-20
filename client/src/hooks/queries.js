@@ -20,7 +20,11 @@ export const useDashboard = () =>
   useQuery({ queryKey: keys.dashboard, queryFn: dashboardApi.summary, refetchInterval: LIVE });
 
 export const useMonitor = (id) =>
-  useQuery({ queryKey: keys.monitor(id), queryFn: () => monitorApi.get(id), refetchInterval: LIVE });
+  useQuery({
+    queryKey: keys.monitor(id),
+    queryFn: () => monitorApi.get(id),
+    refetchInterval: LIVE,
+  });
 
 export const useMonitorStats = (id, range) =>
   useQuery({
@@ -68,7 +72,10 @@ export function useCreateMonitor() {
 
 export function useUpdateMonitor(id) {
   const invalidate = useInvalidateMonitor();
-  return useMutation({ mutationFn: (data) => monitorApi.update(id, data), onSuccess: () => invalidate(id) });
+  return useMutation({
+    mutationFn: (data) => monitorApi.update(id, data),
+    onSuccess: () => invalidate(id),
+  });
 }
 
 export function useDeleteMonitor() {
@@ -93,5 +100,8 @@ export function usePauseMonitor(id) {
 
 export function useCheckNow(id) {
   const invalidate = useInvalidateMonitor();
-  return useMutation({ mutationFn: () => monitorApi.checkNow(id), onSuccess: () => invalidate(id) });
+  return useMutation({
+    mutationFn: () => monitorApi.checkNow(id),
+    onSuccess: () => invalidate(id),
+  });
 }

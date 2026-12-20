@@ -41,7 +41,10 @@ export function createApp() {
   app.use('/api/dashboard', dashboardRoutes);
 
   // In production one Node process serves the built React app too (same origin, no CORS).
-  const clientDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
+  const clientDist = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '../../client/dist',
+  );
   if (isProduction && fs.existsSync(clientDist)) {
     app.use(express.static(clientDist, { index: false, maxAge: '1h' }));
     app.get(/^\/(?!api\/).*/, (_req, res) => res.sendFile(path.join(clientDist, 'index.html')));

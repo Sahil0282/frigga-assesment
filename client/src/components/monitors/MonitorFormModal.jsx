@@ -77,18 +77,24 @@ function MonitorForm({ monitor, onDone, onCancel }) {
         </Field>
       </div>
 
-      <details className="group rounded-lg border border-line px-4 py-3" open={Boolean(errors.timeoutSec || errors.statusMin)}>
+      <details
+        className="group rounded-lg border border-line px-4 py-3"
+        open={Boolean(errors.timeoutSec || errors.statusMin)}
+      >
         <summary className="cursor-pointer text-sm font-medium text-ink select-none">
           Advanced settings
         </summary>
         <div className="mt-4 space-y-4">
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Timeout (seconds)" type="number" min="1" max="30" step="1" {...bind('timeoutSec')} />
             <Field
-              as="select"
-              label="Open incident after"
-              {...bind('failureThreshold')}
-            >
+              label="Timeout (seconds)"
+              type="number"
+              min="1"
+              max="30"
+              step="1"
+              {...bind('timeoutSec')}
+            />
+            <Field as="select" label="Open incident after" {...bind('failureThreshold')}>
               {[1, 2, 3, 5, 10].map((n) => (
                 <option key={n} value={n}>
                   {n} failed check{n > 1 ? 's' : ''}
@@ -98,7 +104,12 @@ function MonitorForm({ monitor, onDone, onCancel }) {
           </div>
           <div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Expected status from" type="number" {...bind('statusMin')} error={undefined} />
+              <Field
+                label="Expected status from"
+                type="number"
+                {...bind('statusMin')}
+                error={undefined}
+              />
               <Field label="to" type="number" {...bind('statusMax')} />
             </div>
             {errors.statusMin && <p className="mt-1.5 text-sm text-down">{errors.statusMin}</p>}

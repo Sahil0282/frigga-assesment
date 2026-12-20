@@ -20,7 +20,11 @@ const incidentSchema = new mongoose.Schema(
 // The database guarantees at most one open incident per monitor, even if two checks race.
 incidentSchema.index(
   { monitor: 1 },
-  { unique: true, partialFilterExpression: { isOpen: true }, name: 'one_open_incident_per_monitor' },
+  {
+    unique: true,
+    partialFilterExpression: { isOpen: true },
+    name: 'one_open_incident_per_monitor',
+  },
 );
 incidentSchema.index({ owner: 1, startedAt: -1 });
 incidentSchema.index({ monitor: 1, startedAt: -1 });

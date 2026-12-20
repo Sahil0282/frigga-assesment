@@ -58,7 +58,9 @@ export async function runCheck(monitor, { allowPrivate = env.ALLOW_PRIVATE_TARGE
   // DNS can change after the monitor was saved, so the target is re-checked every time.
   const target = await inspectTarget(monitor.url, { allowPrivate });
   if (!target.ok) {
-    return fail(target.code === 'PRIVATE_ADDRESS' ? CHECK_ERRORS.PRIVATE_ADDRESS : CHECK_ERRORS.DNS_FAILURE);
+    return fail(
+      target.code === 'PRIVATE_ADDRESS' ? CHECK_ERRORS.PRIVATE_ADDRESS : CHECK_ERRORS.DNS_FAILURE,
+    );
   }
 
   const started = performance.now();

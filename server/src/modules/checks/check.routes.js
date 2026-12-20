@@ -9,5 +9,9 @@ import * as controller from './check.controller.js';
 export const checkRoutes = Router({ mergeParams: true });
 
 checkRoutes.use(requireAuth);
-checkRoutes.get('/checks', validate({ params: objectIdParams, query: listChecksQuery }), controller.list);
+checkRoutes.get(
+  '/checks',
+  validate({ params: objectIdParams, query: listChecksQuery }),
+  controller.list,
+);
 checkRoutes.post('/check', validate({ params: objectIdParams }), controller.runNow);

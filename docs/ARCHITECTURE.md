@@ -58,14 +58,14 @@ The API and the worker share the service layer, so "check now" from the API and 
 | Layer | Choice | Reason |
 |---|---|---|
 | Runtime | Node 20+ (local: 26), ES modules | Native `fetch` + `AbortController` for checks, no extra HTTP lib |
-| API | Express 4 | Required; small and explicit |
+| API | Express 5 | Required; small and explicit; async errors reach the error handler natively |
 | Validation | zod | One schema gives validation + clear error details |
 | DB | MongoDB 6 + Mongoose 8 | Required; TTL and partial indexes do real work here |
 | Auth | bcryptjs + jsonwebtoken, httpOnly cookie | Token not readable by JS (XSS-safe); same-origin via proxy avoids CORS cookie pain |
 | Security | helmet, express-rate-limit on auth routes, SSRF guard | Basic hardening for a tool that makes outbound requests |
-| Frontend | React 18 + Vite, React Router, TanStack Query, Recharts, Tailwind | Query handles polling/caching/loading/error states cleanly |
+| Frontend | React 19 + Vite, React Router, TanStack Query, Recharts, Tailwind 4 | Query handles polling/caching/loading/error states cleanly |
 | Tests | Vitest + Supertest + mongodb-memory-server (using local `mongod` binary) | One test runner for server and client; isolated DB per run |
-| Dev | concurrently, nodemon, ESLint + Prettier, Docker Compose (optional) | One command to run everything |
+| Dev | concurrently, nodemon, ESLint + Prettier, Docker Compose | One command to run everything |
 
 Port note: macOS AirPlay holds `:5000`, so the API runs on **5050**; the client on **5173**.
 
@@ -93,7 +93,7 @@ Port note: macOS AirPlay holds `:5000`, so the API runs on **5050**; the client 
 | expectedStatus | `{ min, max }` | default 200–399 |
 | failureThreshold | number | 1–10, default 2 consecutive failures to open an incident |
 | isPaused | bool | paused monitors are never claimed |
-| status | `unknown` \| `up` \| `down` | derived from latest checks |
+| status | `unknown` \| `up` \| `degraded` \| `down` | derived from latest checks (`degraded` = failing, below threshold) |
 | consecutiveFailures | number | reset on success |
 | lastCheckedAt, lastResponseMs, lastError | | denormalised for fast list view |
 | nextCheckAt | date | scheduler claims when `<= now` |
@@ -118,6 +118,7 @@ Indexes: `{ monitor: 1, checkedAt: -1 }`, **TTL** `{ checkedAt: 1 }, expireAfter
 | field | type | notes |
 |---|---|---|
 | monitor, owner | ObjectId | |
+| isOpen | bool | true while the outage lasts |
 | startedAt | date | time of the first failing check in the streak |
 | resolvedAt | date \| null | null = open |
 | cause | string | error of the first failing check |
@@ -125,16 +126,19 @@ Indexes: `{ monitor: 1, checkedAt: -1 }`, **TTL** `{ checkedAt: 1 }, expireAfter
 | failedChecks | number | failures counted while open |
 | durationMs | number \| null | set on resolve |
 
-Index: **partial unique** `{ monitor: 1 }` where `resolvedAt: null` → the database itself guarantees at most one open incident per monitor, even if two checks race.
+| resolution | `recovered` \| `monitor_changed` | how it was closed |
+
+Index: **partial unique** `{ monitor: 1 }` where `isOpen: true` → the database itself guarantees at most one open incident per monitor, even if two checks race.
 
 ---
 
 ## 5. Core flows
 
 ### 5.1 Scheduler tick (every 5s)
-1. Loop up to `MAX_CONCURRENCY` (5) times: `findOneAndUpdate({ isPaused: false, nextCheckAt <= now, lockedUntil <= now }, { $set: { lockedUntil: now + timeout + 5s, nextCheckAt: now + intervalSec } })`. Atomic claim → no monitor is checked twice at once, and this stays correct if a second worker process is ever added.
+1. While fewer than `CHECK_CONCURRENCY` (5) checks are in flight: `findOneAndUpdate({ isPaused: false, nextCheckAt <= now, lockedUntil <= now }, [{ $set: { lockedUntil: now + timeoutMs + 5s, nextCheckAt: now + intervalSec } }])` (an update pipeline, so each monitor's own interval/timeout is used). Atomic claim → no monitor is checked twice at once, and this stays correct if a second worker process is ever added.
 2. For each claimed monitor run `checker.run(monitor)`:
-   - `fetch(url, { method, signal: AbortSignal.timeout(timeoutMs), redirect: 'follow' })`
+   - re-check the target against the SSRF rules (DNS may have changed)
+   - `fetch(url, { method, signal: AbortSignal.timeout(timeoutMs), redirect: 'manual' })` — redirects are never followed, since one could point at an internal address
    - measure `responseMs` with `performance.now()`; classify result → `{ ok, statusCode, responseMs, error }`
 3. `checkService.record(monitor, result)`: insert check, update monitor status fields, release lease.
 4. `incidentService.evaluate(monitor, result)` (pure decision + DB write):
@@ -155,11 +159,12 @@ Index: **partial unique** `{ monitor: 1 }` where `resolvedAt: null` → the data
 - `$match { monitor, checkedAt >= from }`
 - `$facet`:
   - `summary`: `$group` → total, upCount, avg/min/max `responseMs` → uptime % = upCount / total
-  - `series`: `$group` by `$dateTrunc { unit: hour (24h) | 6 hours (7d) | day (30d) }` → avg latency + uptime per bucket
+  - `series`: `$group` by bucket start = `checkedAt − (checkedAt mod bucketMs)` (1 h for 24h, 6 h for 7d, 1 day for 30d) → avg latency + uptime per bucket. Computing the bucket in epoch ms keeps it identical to the JS gap-filling code.
+- Incidents overlapping the range give the incident count and downtime (clipped to the range, open incidents counted until now).
 - Pure helper `buildStatsResponse()` fills empty buckets and rounds values (unit-tested).
 
 ### 5.3 Auth
-- Register/login → bcrypt → sign JWT `{ sub: userId }` (7d) → set cookie `token` (`httpOnly`, `sameSite: lax`, `secure` in production).
+- Register/login → bcrypt → sign JWT `{ sub: userId }` (7d) → set cookie `pc_token` (`httpOnly`, `sameSite: lax`, `secure` in production unless `COOKIE_SECURE=false`).
 - `requireAuth` middleware verifies cookie → `req.user`. Every query filters by `owner: req.user.id`; another user's monitor returns **404** (not 403) so IDs don't leak.
 
 ### 5.4 SSRF guard (`utils/urlSafety.js`)
@@ -193,7 +198,7 @@ All responses are JSON. Errors always look like:
 | GET | `/api/incidents?status=open\|resolved&monitor=<id>` | ✓ | incident list |
 | GET | `/api/dashboard/summary` | ✓ | counts up/down/paused, open incidents, 24h uptime |
 
-Status codes: 200/201/204, 400 validation, 401 unauthenticated, 404 not found / not yours, 409 duplicate email / monitor limit, 429 rate limited, 500 unexpected (message hidden in production).
+Status codes: 200/201/204, 400 validation, 401 unauthenticated, 404 not found / not yours, 409 duplicate email / monitor limit / check already running, 429 rate limited, 500 unexpected (message hidden in production).
 
 ---
 

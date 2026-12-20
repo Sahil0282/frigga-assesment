@@ -84,7 +84,9 @@ describe('session: /me and /logout', () => {
   });
 
   it('rejects a tampered token', async () => {
-    const res = await api().get('/api/auth/me').set('Cookie', 'pc_token=eyJhbGciOiJIUzI1NiJ9.e30.bad');
+    const res = await api()
+      .get('/api/auth/me')
+      .set('Cookie', 'pc_token=eyJhbGciOiJIUzI1NiJ9.e30.bad');
     expect(res.status).toBe(401);
   });
 

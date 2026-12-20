@@ -41,12 +41,17 @@ describe('inspectTarget', () => {
       'http://[::1]:8080',
       'http://127.0.0.1',
     ]) {
-      await expect(inspectTarget(url)).resolves.toMatchObject({ ok: false, code: 'PRIVATE_ADDRESS' });
+      await expect(inspectTarget(url)).resolves.toMatchObject({
+        ok: false,
+        code: 'PRIVATE_ADDRESS',
+      });
     }
   });
 
   it('allows private targets only when explicitly enabled', async () => {
-    await expect(inspectTarget('http://localhost:3000', { allowPrivate: true })).resolves.toMatchObject({
+    await expect(
+      inspectTarget('http://localhost:3000', { allowPrivate: true }),
+    ).resolves.toMatchObject({
       ok: true,
     });
   });

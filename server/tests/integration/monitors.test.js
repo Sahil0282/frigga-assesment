@@ -101,7 +101,9 @@ describe('monitor validation', () => {
     const { session } = await loggedInAgent();
     const { body } = await session.post('/api/monitors').send({ ...validMonitor, intervalSec: 60 });
 
-    const res = await session.patch(`/api/monitors/${body.monitor.id}`).send({ intervalSec: 30, timeoutMs: 30000 });
+    const res = await session
+      .patch(`/api/monitors/${body.monitor.id}`)
+      .send({ intervalSec: 30, timeoutMs: 30000 });
     expect(res.status).toBe(400);
     expect(res.body.error.details[0].path).toBe('timeoutMs');
   });
@@ -136,7 +138,9 @@ describe('SSRF protection', () => {
     const { session } = await loggedInAgent();
     const { body } = await session.post('/api/monitors').send(validMonitor);
 
-    const res = await session.patch(`/api/monitors/${body.monitor.id}`).send({ url: 'http://127.0.0.1' });
+    const res = await session
+      .patch(`/api/monitors/${body.monitor.id}`)
+      .send({ url: 'http://127.0.0.1' });
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('UNSAFE_URL');
   });
@@ -181,7 +185,9 @@ describe('ownership and limits', () => {
 describe('unresolvable hosts', () => {
   it('rejects a URL whose host does not resolve', async () => {
     const { session } = await loggedInAgent();
-    const res = await session.post('/api/monitors').send({ name: 'typo', url: 'https://exmaple.invalid' });
+    const res = await session
+      .post('/api/monitors')
+      .send({ name: 'typo', url: 'https://exmaple.invalid' });
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('UNREACHABLE_URL');
   });

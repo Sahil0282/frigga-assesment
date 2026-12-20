@@ -14,7 +14,11 @@ describe('request', () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, { ok: true }));
     vi.stubGlobal('fetch', fetchMock);
 
-    await request('/incidents', { method: 'POST', query: { status: 'open', monitor: '' }, body: { a: 1 } });
+    await request('/incidents', {
+      method: 'POST',
+      query: { status: 'open', monitor: '' },
+      body: { a: 1 },
+    });
 
     const [url, options] = fetchMock.mock.calls[0];
     expect(url).toBe('/api/incidents?status=open');
@@ -56,7 +60,10 @@ describe('request', () => {
   });
 
   it('copes with a non-JSON error body', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html>Bad gateway</html>', { status: 502 })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response('<html>Bad gateway</html>', { status: 502 })),
+    );
     const error = await request('/monitors').catch((e) => e);
     expect(error).toMatchObject({ status: 502, code: 'UNKNOWN' });
   });

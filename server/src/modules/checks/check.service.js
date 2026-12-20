@@ -93,7 +93,9 @@ export async function listChecks(ownerId, monitorId, { limit, before }) {
   await getMonitor(ownerId, monitorId);
   const filter = { monitor: monitorId };
   if (before) filter.checkedAt = { $lt: before };
-  const checks = await Check.find(filter).sort({ checkedAt: -1 }).limit(limit + 1);
+  const checks = await Check.find(filter)
+    .sort({ checkedAt: -1 })
+    .limit(limit + 1);
   const hasMore = checks.length > limit;
   return { checks: checks.slice(0, limit), hasMore };
 }

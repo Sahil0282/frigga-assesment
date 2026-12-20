@@ -45,7 +45,9 @@ describe('incident lifecycle (real HTTP against a flaky server)', () => {
     expect(open).toMatchObject({ isOpen: true, failedChecks: 2, cause: 'UNEXPECTED_STATUS' });
 
     // the outage started at the first failed check, not when the threshold was reached
-    const firstFailure = await Check.findOne({ monitor: monitor._id, ok: false }).sort({ checkedAt: 1 });
+    const firstFailure = await Check.findOne({ monitor: monitor._id, ok: false }).sort({
+      checkedAt: 1,
+    });
     expect(open.startedAt.getTime()).toBe(firstFailure.checkedAt.getTime());
 
     await runOnce(scheduler, monitor._id);

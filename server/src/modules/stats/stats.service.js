@@ -3,7 +3,14 @@ import { Check } from '../checks/check.model.js';
 import { Incident } from '../incidents/incident.model.js';
 import { Monitor } from '../monitors/monitor.model.js';
 import { getMonitor } from '../monitors/monitor.service.js';
-import { RANGES, buildSeries, downtimeInRange, round, summarize, uptimePct } from './stats.logic.js';
+import {
+  RANGES,
+  buildSeries,
+  downtimeInRange,
+  round,
+  summarize,
+  uptimePct,
+} from './stats.logic.js';
 
 const toObjectId = (id) => new mongoose.Types.ObjectId(id);
 

@@ -74,7 +74,11 @@ export async function listIncidents(ownerId, { status, monitor, limit }) {
     const json = incident.toJSON();
     // populated monitor may be null if it was deleted between queries
     json.monitor = incident.monitor
-      ? { id: incident.monitor._id.toString(), name: incident.monitor.name, url: incident.monitor.url }
+      ? {
+          id: incident.monitor._id.toString(),
+          name: incident.monitor.name,
+          url: incident.monitor.url,
+        }
       : null;
     return json;
   });

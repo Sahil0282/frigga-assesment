@@ -35,7 +35,10 @@ export async function request(path, { method = 'GET', body, query, signal } = {}
     });
   } catch (err) {
     if (err.name === 'AbortError') throw err;
-    throw new ApiError(0, { code: 'NETWORK_ERROR', message: 'Cannot reach the server. Is it running?' });
+    throw new ApiError(0, {
+      code: 'NETWORK_ERROR',
+      message: 'Cannot reach the server. Is it running?',
+    });
   }
 
   if (res.status === 204) return null;

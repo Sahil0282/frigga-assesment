@@ -11,7 +11,9 @@ afterEach(() => {
 
 async function setup() {
   const { session, user } = await loggedInAgent();
-  const { body } = await session.post('/api/monitors').send({ name: 'API', url: 'https://api.example.com/health' });
+  const { body } = await session
+    .post('/api/monitors')
+    .send({ name: 'API', url: 'https://api.example.com/health' });
   return { session, user, id: body.monitor.id };
 }
 

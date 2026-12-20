@@ -69,7 +69,13 @@ export function LoginPage() {
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <FormError error={login.error} />
         <Field label="Email" type="email" autoComplete="email" required {...bind('email')} />
-        <Field label="Password" type="password" autoComplete="current-password" required {...bind('password')} />
+        <Field
+          label="Password"
+          type="password"
+          autoComplete="current-password"
+          required
+          {...bind('password')}
+        />
         <Button type="submit" className="w-full" loading={login.isPending}>
           Log in
         </Button>

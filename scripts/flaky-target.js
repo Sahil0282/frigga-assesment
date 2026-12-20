@@ -61,5 +61,7 @@ export function createFlakyTarget() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const target = createFlakyTarget();
   const port = await target.listen(Number(process.env.PORT) || 4000);
-  console.log(`Flaky target on http://localhost:${port}  (try /up /down /slow?ms=3000 /flaky, toggle with /toggle)`);
+  console.log(
+    `Flaky target on http://localhost:${port}  (try /up /down /slow?ms=3000 /flaky, toggle with /toggle)`,
+  );
 }

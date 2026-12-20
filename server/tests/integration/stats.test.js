@@ -9,7 +9,9 @@ const HOUR = 60 * MIN;
 
 async function seed() {
   const { session, user } = await loggedInAgent();
-  const { body } = await session.post('/api/monitors').send({ name: 'API', url: 'https://api.example.com' });
+  const { body } = await session
+    .post('/api/monitors')
+    .send({ name: 'API', url: 'https://api.example.com' });
   const id = body.monitor.id;
   const now = Date.now();
 
@@ -103,7 +105,9 @@ describe('GET /api/monitors/:id/stats', () => {
 
   it('handles a monitor with no checks yet', async () => {
     const { session } = await loggedInAgent();
-    const { body: created } = await session.post('/api/monitors').send({ name: 'New', url: 'https://new.example.com' });
+    const { body: created } = await session
+      .post('/api/monitors')
+      .send({ name: 'New', url: 'https://new.example.com' });
     const { body } = await session.get(`/api/monitors/${created.monitor.id}/stats`);
 
     expect(body.summary.uptimePct).toBeNull();
@@ -122,8 +126,12 @@ describe('GET /api/monitors/:id/stats', () => {
 describe('GET /api/dashboard/summary', () => {
   it('counts monitors by state, open incidents and 24h uptime', async () => {
     const { session, user, id } = await seed();
-    const { body: second } = await session.post('/api/monitors').send({ name: 'Web', url: 'https://web.example.com' });
-    const { body: third } = await session.post('/api/monitors').send({ name: 'Docs', url: 'https://docs.example.com' });
+    const { body: second } = await session
+      .post('/api/monitors')
+      .send({ name: 'Web', url: 'https://web.example.com' });
+    const { body: third } = await session
+      .post('/api/monitors')
+      .send({ name: 'Docs', url: 'https://docs.example.com' });
     await Monitor.updateOne({ _id: id }, { status: 'up' });
     await Monitor.updateOne({ _id: second.monitor.id }, { status: 'down' });
     await Monitor.updateOne({ _id: third.monitor.id }, { isPaused: true, status: 'up' });
@@ -137,7 +145,14 @@ describe('GET /api/dashboard/summary', () => {
 
     const res = await session.get('/api/dashboard/summary');
     expect(res.status).toBe(200);
-    expect(res.body.monitors).toEqual({ total: 3, up: 1, degraded: 0, down: 1, unknown: 0, paused: 1 });
+    expect(res.body.monitors).toEqual({
+      total: 3,
+      up: 1,
+      degraded: 0,
+      down: 1,
+      unknown: 0,
+      paused: 1,
+    });
     expect(res.body.openIncidents).toBe(1);
     expect(res.body.last24h).toMatchObject({ totalChecks: 4, uptimePct: 75, avgMs: 200 });
     expect(res.body.monitorUptime24h[id]).toEqual({ checks: 4, uptimePct: 75, avgMs: 200 });

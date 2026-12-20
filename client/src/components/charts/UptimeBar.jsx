@@ -14,7 +14,9 @@ export function UptimeBar({ series }) {
       <div className="flex h-9 items-stretch gap-[2px]" role="list" aria-label="Uptime per period">
         {series.map((point) => {
           const label = `${new Date(point.t).toLocaleString()}: ${
-            point.checks ? `${formatPct(point.uptimePct)} uptime (${point.checks} checks)` : 'no checks'
+            point.checks
+              ? `${formatPct(point.uptimePct)} uptime (${point.checks} checks)`
+              : 'no checks'
           }`;
           return (
             <span
@@ -28,7 +30,9 @@ export function UptimeBar({ series }) {
         })}
       </div>
       <div className="mt-1.5 flex justify-between text-xs text-muted">
-        <span>{new Date(series[0]?.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+        <span>
+          {new Date(series[0]?.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+        </span>
         <span>now</span>
       </div>
     </div>

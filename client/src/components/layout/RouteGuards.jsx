@@ -9,7 +9,11 @@ function useSession() {
     return {
       node: (
         <div className="mx-auto max-w-md p-8">
-          <ErrorState error={auth.error} title="Couldn't load your session" onRetry={() => window.location.reload()} />
+          <ErrorState
+            error={auth.error}
+            title="Couldn't load your session"
+            onRetry={() => window.location.reload()}
+          />
         </div>
       ),
     };

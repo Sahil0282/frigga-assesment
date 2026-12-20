@@ -58,7 +58,11 @@ function Stat({ label, value, sub }) {
 
 function RangeTabs({ value, onChange }) {
   return (
-    <div className="inline-flex rounded-lg bg-slate-100 p-0.5" role="tablist" aria-label="Time range">
+    <div
+      className="inline-flex rounded-lg bg-slate-100 p-0.5"
+      role="tablist"
+      aria-label="Time range"
+    >
       {RANGES.map((range) => (
         <button
           key={range.key}
@@ -107,8 +111,10 @@ export function MonitorDetailPage() {
   const remove = useDeleteMonitor();
 
   if (monitorQuery.isPending) return <Spinner label="Loading monitor" />;
-  if (monitorQuery.error?.status === 404 || monitorQuery.error?.status === 400) return <NotFoundPage />;
-  if (monitorQuery.isError) return <ErrorState error={monitorQuery.error} onRetry={monitorQuery.refetch} />;
+  if (monitorQuery.error?.status === 404 || monitorQuery.error?.status === 400)
+    return <NotFoundPage />;
+  if (monitorQuery.isError)
+    return <ErrorState error={monitorQuery.error} onRetry={monitorQuery.refetch} />;
 
   const monitor = monitorQuery.data;
   const status = displayStatus(monitor);
@@ -127,7 +133,12 @@ export function MonitorDetailPage() {
               <StatusBadge status={status} />
             </div>
             <p className="mt-1 text-sm text-muted">
-              <a href={monitor.url} target="_blank" rel="noreferrer" className="font-mono text-xs hover:text-ink hover:underline">
+              <a
+                href={monitor.url}
+                target="_blank"
+                rel="noreferrer"
+                className="font-mono text-xs hover:text-ink hover:underline"
+              >
                 {monitor.method} {monitor.url}
               </a>
               <span className="mx-1.5 text-slate-300">·</span>
@@ -137,7 +148,12 @@ export function MonitorDetailPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" size="sm" loading={checkNow.isPending} onClick={() => checkNow.mutate()}>
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={checkNow.isPending}
+              onClick={() => checkNow.mutate()}
+            >
               Check now
             </Button>
             <Button
@@ -151,7 +167,12 @@ export function MonitorDetailPage() {
             <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
               Edit
             </Button>
-            <Button variant="ghost" size="sm" className="text-down hover:bg-down-soft hover:text-down" onClick={() => setConfirmDelete(true)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-down hover:bg-down-soft hover:text-down"
+              onClick={() => setConfirmDelete(true)}
+            >
               Delete
             </Button>
           </div>
@@ -171,14 +192,20 @@ export function MonitorDetailPage() {
         ) : stats.isError ? (
           <ErrorState error={stats.error} onRetry={stats.refetch} />
         ) : (
-          <div className={`space-y-6 transition-opacity ${stats.isPlaceholderData ? 'opacity-60' : ''}`}>
+          <div
+            className={`space-y-6 transition-opacity ${stats.isPlaceholderData ? 'opacity-60' : ''}`}
+          >
             <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
               <Stat
                 label="Uptime"
                 value={formatPct(stats.data.summary.uptimePct)}
                 sub={`${stats.data.summary.upChecks}/${stats.data.summary.totalChecks} checks passed`}
               />
-              <Stat label="Avg response" value={formatMs(stats.data.summary.avgMs)} sub={`min ${formatMs(stats.data.summary.minMs)}`} />
+              <Stat
+                label="Avg response"
+                value={formatMs(stats.data.summary.avgMs)}
+                sub={`min ${formatMs(stats.data.summary.minMs)}`}
+              />
               <Stat label="Slowest" value={formatMs(stats.data.summary.maxMs)} sub="single check" />
               <Stat
                 label="Incidents"
@@ -191,7 +218,9 @@ export function MonitorDetailPage() {
               <UptimeBar series={stats.data.series} />
             </div>
             <div>
-              <p className="mb-2 text-xs font-medium tracking-wide text-muted uppercase">Average response time</p>
+              <p className="mb-2 text-xs font-medium tracking-wide text-muted uppercase">
+                Average response time
+              </p>
               <LatencyChart series={stats.data.series} range={range} />
             </div>
           </div>
@@ -225,10 +254,15 @@ export function MonitorDetailPage() {
 
       <MonitorFormModal open={editing} onClose={() => setEditing(false)} monitor={monitor} />
 
-      <Modal open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Delete monitor?" size="sm">
+      <Modal
+        open={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        title="Delete monitor?"
+        size="sm"
+      >
         <p className="text-sm text-muted">
-          <span className="font-medium text-ink">{monitor.name}</span> and all of its check history and incidents
-          will be deleted. This can't be undone.
+          <span className="font-medium text-ink">{monitor.name}</span> and all of its check history
+          and incidents will be deleted. This can't be undone.
         </p>
         <div className="mt-6 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setConfirmDelete(false)}>

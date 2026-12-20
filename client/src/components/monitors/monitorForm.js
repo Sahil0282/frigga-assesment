@@ -67,6 +67,13 @@ export function changedFields(monitor, payload) {
 
 /** Maps server field paths (timeoutMs, expectedStatus.min) to form field names. */
 export function mapServerErrors(fieldErrors) {
-  const map = { timeoutMs: 'timeoutSec', 'expectedStatus.min': 'statusMin', 'expectedStatus.max': 'statusMin', expectedStatus: 'statusMin' };
-  return Object.fromEntries(Object.entries(fieldErrors).map(([path, msg]) => [map[path] ?? path, msg]));
+  const map = {
+    timeoutMs: 'timeoutSec',
+    'expectedStatus.min': 'statusMin',
+    'expectedStatus.max': 'statusMin',
+    expectedStatus: 'statusMin',
+  };
+  return Object.fromEntries(
+    Object.entries(fieldErrors).map(([path, msg]) => [map[path] ?? path, msg]),
+  );
 }

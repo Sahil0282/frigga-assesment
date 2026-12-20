@@ -28,7 +28,10 @@ export function Button({
       {...props}
     >
       {loading && (
-        <span className="size-3.5 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden />
+        <span
+          className="size-3.5 animate-spin rounded-full border-2 border-current border-r-transparent"
+          aria-hidden
+        />
       )}
       {children}
     </button>
