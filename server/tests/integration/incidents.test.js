@@ -75,6 +75,25 @@ describe('incident lifecycle (real HTTP against a flaky server)', () => {
     expect(incidents.map((i) => i.isOpen)).toEqual([false, true]);
   });
 
+  it('a second outage starts at the first failure of its own streak (threshold 2)', async () => {
+    const monitor = await createMonitorDoc({ url: `${base}/flaky`, failureThreshold: 2 });
+    const scheduler = createScheduler({ checkOptions: { allowPrivate: true } });
+
+    // checks 1–5: fail, fail, recover, fail, fail
+    for (const up of [false, false, true, false, false]) {
+      target.state.flakyUp = up;
+      await runOnce(scheduler, monitor._id);
+    }
+
+    const checks = await Check.find({ monitor: monitor._id }).sort({ checkedAt: 1 });
+    const [first, second] = await Incident.find({ monitor: monitor._id }).sort({ startedAt: 1 });
+    expect(first).toMatchObject({ isOpen: false, resolution: 'recovered' });
+    expect(first.startedAt.getTime()).toBe(checks[0].checkedAt.getTime());
+    expect(second).toMatchObject({ isOpen: true, failedChecks: 2 });
+    // opened on check 5, but the outage began at check 4
+    expect(second.startedAt.getTime()).toBe(checks[3].checkedAt.getTime());
+  });
+
   it('the database refuses a second open incident for the same monitor', async () => {
     const doc = {
       monitor: new mongoose.Types.ObjectId(),
