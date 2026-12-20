@@ -1,0 +1,32 @@
+import express from 'express';
+import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import morgan from 'morgan';
+import { env } from './config/env.js';
+import { isDBConnected } from './config/db.js';
+import { notFound } from './middleware/notFound.js';
+import { errorHandler } from './middleware/errorHandler.js';
+
+export function createApp() {
+  const app = express();
+
+  app.disable('x-powered-by');
+  app.use(helmet());
+  app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
+  if (env.NODE_ENV === 'development') app.use(morgan('dev'));
+
+  app.get('/api/health', (_req, res) => {
+    const db = isDBConnected() ? 'connected' : 'disconnected';
+    res.status(db === 'connected' ? 200 : 503).json({
+      status: db === 'connected' ? 'ok' : 'degraded',
+      db,
+      uptimeSec: Math.round(process.uptime()),
+    });
+  });
+
+  app.use(notFound);
+  app.use(errorHandler);
+
+  return app;
+}

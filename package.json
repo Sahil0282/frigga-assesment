@@ -1,0 +1,27 @@
+{
+  "name": "pulsecheck",
+  "private": true,
+  "description": "Uptime and incident monitor built on the MERN stack",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
+    "dev:api": "npm run dev -w server",
+    "test": "npm test -w server && npm test -w client",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "build": "npm run build -w client",
+    "start": "npm start -w server",
+    "target": "node scripts/flaky-target.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3"
+  },
+  "type": "module"
+}
