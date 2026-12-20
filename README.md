@@ -95,15 +95,14 @@ flowchart LR
 
 ```mermaid
 stateDiagram-v2
-    direction LR
     [*] --> Pending
-    Pending --> Up: check passes
-    Pending --> Degraded: check fails
-    Up --> Degraded: check fails (below threshold)
-    Degraded --> Up: check passes
-    Degraded --> Down: failures reach threshold → open incident
-    Down --> Down: check fails → count on incident
-    Down --> Up: check passes → resolve incident
+    Pending --> Up: pass
+    Pending --> Degraded: fail
+    Up --> Degraded: fail
+    Degraded --> Up: pass
+    Degraded --> Down: N failures in a row<br/>OPEN incident
+    Down --> Down: fail<br/>count on incident
+    Down --> Up: pass<br/>RESOLVE incident
 ```
 
 ## 🧠 Key engineering decisions
