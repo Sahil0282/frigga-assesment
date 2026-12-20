@@ -12,6 +12,8 @@ An uptime and incident monitor built on the MERN stack: it checks your websites 
 ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-138%20passing-brightgreen)
 
+**[▶ Watch the 3-minute demo](https://drive.google.com/file/d/1ID1R0JC9_yFQKwYcn-A7SR-aZO8YpvY0/view)**
+
 [Quick start](#-quick-start) · [How it works](#-how-it-works) · [Engineering decisions](#-key-engineering-decisions) · [API](#-api) · [Architecture](docs/ARCHITECTURE.md) · [Code guide](docs/CODE_GUIDE.md)
 
 ![PulseCheck dashboard](docs/screenshots/dashboard.jpg)
@@ -67,6 +69,8 @@ Most teams find out their site or API is down when a customer complains. By then
 - **SSRF protection**: refuses URLs that resolve to private, loopback or cloud-metadata addresses, re-checks before every request, and never follows redirects
 
 ## 📸 Screenshots
+
+🎬 **[Demo video (3:31)](https://drive.google.com/file/d/1ID1R0JC9_yFQKwYcn-A7SR-aZO8YpvY0/view)** — a walkthrough with narration: adding a monitor, a live outage opening and closing an incident, and how it works under the hood.
 
 | Monitor detail | Incidents | New monitor |
 |:---:|:---:|:---:|
